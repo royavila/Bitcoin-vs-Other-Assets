@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin vs Other Assets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column, a sticky listening bar, Bitcoin orange on warm paper and black, a gold marker for the sentence being read. */
+:root {
+  --bg: #fff8ef;
+  --surface: #ffffff;
+  --ink: #1c1a17;
+  --muted: #5f574d;
+  --accent: #f7931a;
+  --accent-text: #a85a00;
+  --on-accent: #17120a;
+  --soft: #ffe8c9;
+  --mark: #ffd27a;
+  --line: #ecd9bd;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs: 20px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111111;
+    --surface: #1b1b1b;
+    --ink: #f4efe8;
+    --muted: #b3a999;
+    --accent: #f7931a;
+    --accent-text: #ffa83d;
+    --on-accent: #17120a;
+    --soft: #2a1d0b;
+    --mark: #5c3d0a;
+    --line: #34302a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111111;
+  --surface: #1b1b1b;
+  --ink: #f4efe8;
+  --muted: #b3a999;
+  --accent: #f7931a;
+  --accent-text: #ffa83d;
+  --on-accent: #17120a;
+  --soft: #2a1d0b;
+  --mark: #5c3d0a;
+  --line: #34302a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs);
+  line-height: 1.65;
+}
+
+/* Listening bar */
+.bar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--ui);
+}
+.bar-inner {
+  max-width: 42rem; margin: 0 auto; padding: 10px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+}
+.btn {
+  font: 700 15px/1 var(--ui);
+  min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); min-width: 108px; }
+.btn.size { min-width: 44px; padding: 0 12px; }
+.btn:focus-visible, select:focus-visible, .para:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+select {
+  font: 500 15px/1 var(--ui); min-height: 44px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink);
+  max-width: 100%;
+}
+.group { display: flex; align-items: center; gap: 6px; }
+.group label { font-size: 13px; color: var(--muted); }
+.status { flex-basis: 100%; font-size: 13px; line-height: 1.4; color: var(--muted); min-height: 1.4em; }
+.progress { height: 3px; background: var(--line); }
+.progress > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+
+/* Page */
+.wrap { max-width: 42rem; margin: 0 auto; padding: 0 16px 72px; }
+header.hero { padding: 40px 0 8px; }
+h1 {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(2.3rem, 9vw, 3.6rem); line-height: 1.05; margin: 0 0 12px;
+  text-wrap: balance; letter-spacing: -0.01em;
+}
+h1 .vs { color: var(--accent-text); font-weight: 700; }
+.sub {
+  font-family: var(--display); font-weight: 700; color: var(--accent-text);
+  font-size: clamp(1.2rem, 4.6vw, 1.6rem); line-height: 1.25; margin: 0 0 10px; text-wrap: balance;
+}
+.date { font-family: var(--ui); font-size: 14px; color: var(--muted); margin: 0; }
+
+h2 {
+  font-family: var(--display); font-weight: 800; color: var(--ink);
+  font-size: 1.55em; line-height: 1.2; margin: 2.2em 0 .5em;
+  padding-left: 14px; border-left: 6px solid var(--accent); text-wrap: balance;
+}
+p { margin: 0 0 1em; }
+.para, .pull, li.para { border-radius: 6px; cursor: pointer; transition: background-color .2s ease; }
+.reading {
+  background: var(--mark);
+  box-shadow: -8px 0 0 var(--mark), 8px 0 0 var(--mark);
+}
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0 6px; font-family: var(--ui); }
+.stat { background: var(--soft); border-radius: 14px; padding: 14px 14px 12px; }
+.stat b { display: block; font: 800 1.7em/1.1 var(--display); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+@media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
+
+/* Comparison list */
+ul.tests { list-style: none; margin: 0 0 1em; padding: 0; display: grid; gap: 10px; }
+ul.tests li {
+  background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent);
+  border-radius: 12px; padding: 12px 14px; margin: 0;
+}
+ul.tests strong { font-family: var(--ui); color: var(--accent-text); }
+
+/* Pull quotes */
+.pull {
+  margin: 1.4em 0; padding: 18px 20px;
+  background: var(--soft); border-left: 6px solid var(--accent);
+  font-family: var(--display); font-weight: 700; font-size: 1.2em; line-height: 1.35; text-wrap: balance;
+}
+.pull.close { background: var(--accent); color: var(--on-accent); border-left-color: var(--ink); font-size: 1.3em; }
+.pull.close.reading { background: var(--mark); color: var(--ink); }
+
+.hint { font-family: var(--ui); font-size: 13px; color: var(--muted); margin: 18px 0 0; }
+.note { font-family: var(--ui); font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 3em; padding-top: 14px; }
+
+.disclosure { max-width: 42rem; margin: 0 auto; padding: 18px 16px 40px; border-top: 1px solid var(--line); font-family: var(--ui); font-size: 12px; line-height: 1.55; color: var(--muted); }
+.disclosure strong { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { .progress > span, .para, .pull { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="bar" role="region" aria-label="Read aloud controls">
+  <div class="bar-inner">
+    <button class="btn primary" id="play" type="button">Listen</button>
+    <button class="btn" id="stop" type="button">Stop</button>
+    <div class="group">
+      <label for="rate">Speed</label>
+      <select id="rate">
+        <option value="0.85">Slow</option>
+        <option value="1" selected>Normal</option>
+        <option value="1.15">Brisk</option>
+        <option value="1.3">Fast</option>
+      </select>
+    </div>
+    <div class="group">
+      <button class="btn size" id="smaller" type="button" aria-label="Smaller text">A&minus;</button>
+      <button class="btn size" id="larger" type="button" aria-label="Larger text">A+</button>
+    </div>
+    <div class="group" id="voiceGroup" hidden>
+      <label for="voice">Voice</label>
+      <select id="voice"></select>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Tap Listen to hear the article in a UK female voice.</div>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <h1 data-speak class="para" tabindex="0">Bitcoin <span class="vs">vs</span> Other Assets</h1>
+    <p class="sub para" data-speak tabindex="0">Limited Supply, Volatile Demand</p>
+    <p class="date">1 December 2026</p>
+    <p class="date para" data-speak tabindex="0">This is the read-aloud version of the article, spoken in a UK English voice. A short disclosure follows at the end.</p>
+  </header>
+
+  <div class="stats" aria-label="Key figures">
+    <div class="stat"><b>21 million</b><span>Hard cap, fixed by code</span></div>
+    <div class="stat"><b>3 to 4 million</b><span>Estimated lost or never claimed</span></div>
+    <div class="stat"><b>About 4 years</b><span>Between supply halvings</span></div>
+  </div>
+  <p class="hint">Tap any paragraph to start listening from there.</p>
+
+  <h2 data-speak>The thesis</h2>
+  <p class="para" data-speak tabindex="0">Bitcoin is the purest asset for valuation because it combines two things no other asset offers together: a fixed supply and a demand that moves freely. Its supply is capped at 21 million coins by code. Its price is set by how much the world wants it.</p>
+  <p class="para" data-speak tabindex="0">That demand is real and it has uses behind it. Bitcoin is a network that stores, moves and settles value around the clock and across borders. Exchanges trade it. Credit products are built on it. Institutions and individuals hold it. Its value comes from a fixed supply meeting that real and growing use.</p>
+  <p class="para" data-speak tabindex="0">The question this article asks is simple. When supply is limited and demand is volatile, is there any asset better suited to pure valuation? The answer is no, and the rest of this article shows why.</p>
+
+  <h2 data-speak>The test for a fair comparison</h2>
+  <p class="para" data-speak tabindex="0">A fair comparison needs an asset with a hard cap, one that anyone can own, trade and divide. Most alternatives fail that test.</p>
+  <ul class="tests">
+    <li class="para" data-speak tabindex="0"><strong>Gold</strong> grows by about 1 to 2 percent a year through mining, and no one knows where more will be found. Its supply has no known ceiling.</li>
+    <li class="para" data-speak tabindex="0"><strong>Land and sea</strong> are effectively abundant, and the argument extends to other planets. Land is not a fixed, tradeable unit.</li>
+    <li class="para" data-speak tabindex="0"><strong>Art and rare collectibles</strong> are truly limited, but each piece is unique, hard to trade and owned by a few. They are not open to everyone.</li>
+    <li class="para" data-speak tabindex="0"><strong>Other digital assets</strong> fall short too. Dogecoin has no cap and Ethereum has no hard cap. A few coins, such as Litecoin and Cardano, do have caps, but they do not have a network anywhere near the size of Bitcoin's.</li>
+  </ul>
+  <p class="para" data-speak tabindex="0">That leaves Bitcoin as the clearest case of limited supply that is open to all.</p>
+
+  <h2 data-speak>Supply: scarce by design</h2>
+  <p class="para" data-speak tabindex="0">Bitcoin's supply is fixed at 21 million coins. No company, bank or government can change it, and anyone can verify it.</p>
+  <p class="para" data-speak tabindex="0">The usable supply is smaller still. Estimates put 3 to 4 million coins as lost, forgotten or never claimed. If that is right, the real circulating supply is closer to 17 or 18 million. A lost coin cannot be proven lost, so this is an estimate, but it points one way: real scarcity is tighter than the headline number.</p>
+  <p class="para" data-speak tabindex="0">New coins also arrive more slowly over time. Issuance halves roughly every four years, so each new wave of demand meets a supply that is growing less and less.</p>
+
+  <h2 data-speak>Demand: the network sets the price</h2>
+  <p class="para" data-speak tabindex="0">With supply fixed, price depends on demand. And demand follows the network.</p>
+  <p class="pull" data-speak tabindex="0">The more people hold and use Bitcoin, the more a fixed supply is worth.</p>
+  <p class="para" data-speak tabindex="0">This is the logic behind network-value models, which tie an asset's worth to the number of people using it. Bitcoin fits that logic well. The supply does not grow when more people arrive, so every new holder competes for the same coins.</p>
+  <p class="para" data-speak tabindex="0">Individuals are the base of that network. They are the most active users. Funds, exchanges and custodians are new ways to reach the same asset, and each one stands for many people. That means counting wallets understates the real number of users. A single fund can hold coins on behalf of thousands of owners.</p>
+  <p class="para" data-speak tabindex="0">New types of buyers and sellers keep entering the market, as they do with every major asset. Companies and institutions raise capital to buy Bitcoin, and credit products are built on it. Each of these is another channel of demand for the same fixed supply.</p>
+
+  <h2 data-speak>Why the price swings</h2>
+  <p class="para" data-speak tabindex="0">Fixed supply and volatile demand explain each other. If supply could expand, rising demand would be met by new coins, and the price would stay calmer. Because supply cannot respond, every change in demand shows up directly in the price.</p>
+  <p class="para" data-speak tabindex="0">This is not a flaw in the design. It is what a pure scarce asset looks like. Volatility is the visible cost of that design, and it is why Bitcoin is so clear for valuation.</p>
+
+  <h2 data-speak>Money for machines and markets</h2>
+  <p class="para" data-speak tabindex="0">Bitcoin already works as a network for moving and settling money, and it manages value the way any financial institution does. The open question is which digital currencies will carry everyday and automated payments in the future.</p>
+  <p class="para" data-speak tabindex="0">Today, stable digital dollars are common for small automated payments, because their price does not move. But the world is large, and many digital currencies will likely circulate, each backed by real assets. Better ways of proving and settling payments may also replace the card systems used today.</p>
+  <p class="para" data-speak tabindex="0">If that happens, Bitcoin has a natural role as the scarce reserve asset that sits behind and beside those currencies. That is also why a failure of Bitcoin would matter so much. Every other digital asset is exposed to market valuations, and Bitcoin is the anchor of the group.</p>
+
+  <h2 data-speak>Where the thesis stands</h2>
+  <p class="para" data-speak tabindex="0">Here is the case in short. Bitcoin has a supply that is capped, verifiable and likely smaller than it looks. Its demand comes from a network of people that keeps growing, and each new holder competes for the same limited coins. No other asset combines a hard cap with that kind of open, global network and real use.</p>
+  <p class="para" data-speak tabindex="0">Volatility comes with that design, and the lost supply is an estimate and not a count. Neither weakens the argument.</p>
+  <p class="para" data-speak tabindex="0">The key to what happens next is education. Demand follows understanding. As more people learn how Bitcoin works, why its supply is fixed and how to hold it safely, more of them will take part. Each person who understands it is a potential holder, a user and a supporter.</p>
+  <p class="para" data-speak tabindex="0">More people will also have the means to support that demand over time. Holders will not only keep Bitcoin for themselves. They will use it to fund individuals who need help, sending value directly to people anywhere in the world without a bank in between. Every act of giving puts the coin in a new set of hands and builds the network further.</p>
+  <p class="pull close" data-speak tabindex="0">A fixed supply, a growing network and people who understand both: that is the case for Bitcoin. For pure valuation of a scarce asset, there is no greater comparison.</p>
+
+  <p class="note para" id="note" data-speak tabindex="0"></p>
+</main>
+
+<footer class="disclosure">
+  <p class="para" data-speak tabindex="0"><strong>Disclosure.</strong> This article is for education and general information only. It is not financial, investment, tax or legal advice, and it is not an offer or a recommendation to buy, sell or hold Bitcoin or any other asset. Bitcoin and other digital assets are volatile, and you can lose some or all of the money you put in. The article presents a point of view. Figures such as the estimate of lost coins are approximate, and statements about the future are opinions, not promises or predictions. Past performance does not guarantee future results. Do your own research and speak to a licensed professional before making any financial decision. You are responsible for your own decisions.</p>
+</footer>
+
+<script>
+(function () {
+  var synth = window.speechSynthesis;
+  var playBtn = document.getElementById('play');
+  var stopBtn = document.getElementById('stop');
+  var rateSel = document.getElementById('rate');
+  var voiceSel = document.getElementById('voice');
+  var voiceGroup = document.getElementById('voiceGroup');
+  var statusEl = document.getElementById('status');
+  var barEl = document.getElementById('bar');
+  var noteEl = document.getElementById('note');
+  var root = document.documentElement;
+
+  /* ---------- Text size ---------- */
+  var sizes = [17, 19, 20, 22, 24, 27];
+  var si = 2;
+  try { var saved = parseInt(localStorage.getItem('btc-fs-index'), 10); if (saved >= 0 && saved < sizes.length) si = saved; } catch (e) {}
+  function applySize() {
+    root.style.setProperty('--fs', sizes[si] + 'px');
+    document.getElementById('smaller').disabled = si === 0;
+    document.getElementById('larger').disabled = si === sizes.length - 1;
+    try { localStorage.setItem('btc-fs-index', String(si)); } catch (e) {}
+  }
+  document.getElementById('smaller').addEventListener('click', function () { if (si > 0) { si--; applySize(); } });
+  document.getElementById('larger').addEventListener('click', function () { if (si < sizes.length - 1) { si++; applySize(); } });
+  applySize();
+
+  /* ---------- Build the reading queue (one entry per sentence) ---------- */
+  var els = Array.prototype.slice.call(document.querySelectorAll('[data-speak]'));
+  var items = [];
+  function buildItems() {
+    items = [];
+    els.forEach(function (el, ei) {
+      var t = (el.innerText || el.textContent).replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      var parts = t.match(/[^.!?]+[.!?]+["'”’)\]]*|[^.!?]+$/g) || [t];
+      parts.forEach(function (p) {
+        var s = p.trim();
+        if (s) items.push({ el: el, ei: ei, text: s });
+      });
+    });
+  }
+  buildItems();
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    playBtn.disabled = true; stopBtn.disabled = true;
+    statusEl.textContent = 'Read aloud is not available in this browser. Try opening the page in Chrome or Safari.';
+    return;
+  }
+
+  /* ---------- Voice: UK English, female where the device says so ---------- */
+  var voice = null;
+  var ukVoices = [];
+  var femaleHint = /female|kate|serena|stephanie|martha|hazel|libby|sonia|susan|fiona|amy|emma|olivia|lucy|sarah|nicole|jenny|bella|mia|elizabeth|catherine/i;
+  var maleHint = /\bmale\b|daniel|oliver|george|ryan|arthur|thomas|rishi|james|alfie|harry|gordon|noah/i;
+  var preferred = ['google uk english female', 'serena', 'kate', 'stephanie', 'libby', 'sonia', 'hazel', 'martha', 'susan'];
+
+  function isFemale(v) { return femaleHint.test(v.name) && !maleHint.test(v.name); }
+
+  function loadVoices() {
+    var all = synth.getVoices() || [];
+    ukVoices = all.filter(function (v) { return /^(en|eng)[-_](GB|GBR)$/i.test(v.lang); });
+    var females = ukVoices.filter(isFemale);
+    var pick = null;
+    for (var i = 0; i < preferred.length && !pick; i++) {
+      pick = females.filter(function (v) { return v.name.toLowerCase().indexOf(preferred[i]) !== -1; })[0] || null;
+    }
+    pick = pick || females[0] || ukVoices[0] || null;
+    var keep = voiceSel.value;
+    voice = pick;
+    voiceSel.innerHTML = '';
+    ukVoices.forEach(function (v, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = v.name.replace(/\s*\(.*\)\s*$/, '') + (isFemale(v) ? '' : ' (UK)');
+      if (v === pick) o.selected = true;
+      voiceSel.appendChild(o);
+    });
+    voiceGroup.hidden = ukVoices.length < 2;
+    if (!pick) {
+      noteEl.textContent = 'This device has no UK English voice installed, so it will read in its default voice. Adding a UK English voice in your device’s speech settings fixes this.';
+    } else if (!isFemale(pick)) {
+      noteEl.textContent = 'This device did not label any UK voice as female, so it will use the first UK voice it has. You can change the voice from the bar above.';
+    } else {
+      noteEl.textContent = '';
+    }
+  }
+  loadVoices();
+  if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', loadVoices);
+  else synth.onvoiceschanged = loadVoices;
+  voiceSel.addEventListener('change', function () {
+    voice = ukVoices[parseInt(voiceSel.value, 10)] || voice;
+    if (playing) speakFrom(idx);
+  });
+
+  /* ---------- Playback ---------- */
+  var idx = 0, playing = false, token = 0, rate = 1, marked = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function mark(el) {
+    if (marked && marked !== el) marked.classList.remove('reading');
+    marked = el;
+    el.classList.add('reading');
+    var r = el.getBoundingClientRect();
+    var barH = document.querySelector('.bar').offsetHeight;
+    if (r.top < barH + 12 || r.bottom > window.innerHeight - 12) {
+      el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }
+  function unmark() { if (marked) { marked.classList.remove('reading'); marked = null; } }
+
+  function ui() {
+    playBtn.textContent = playing ? 'Pause' : (idx > 0 && idx < items.length ? 'Resume' : 'Listen');
+    barEl.style.width = (items.length ? Math.min(100, (idx / items.length) * 100) : 0) + '%';
+    if (playing) {
+      var vname = voice ? voice.name.replace(/\s*\(.*\)\s*$/, '') : 'default voice';
+      statusEl.textContent = 'Reading aloud with ' + vname + '.';
+    } else if (idx > 0 && idx < items.length) {
+      statusEl.textContent = 'Paused. Tap Resume to continue.';
+    } else {
+      statusEl.textContent = 'Tap Listen to hear the article in a UK female voice.';
+    }
+  }
+
+  function step(my) {
+    if (my !== token || !playing) return;
+    if (idx >= items.length) { finish(); return; }
+    var it = items[idx];
+    mark(it.el);
+    ui();
+    var u = new SpeechSynthesisUtterance(it.text);
+    u.lang = 'en-GB';
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    u.pitch = 1;
+    u.onend = function () { if (my !== token) return; idx++; step(my); };
+    u.onerror = function (e) {
+      if (my !== token) return;
+      if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
+      idx++; step(my);
+    };
+    synth.speak(u);
+  }
+
+  function speakFrom(i) {
+    token++;
+    var my = token;
+    idx = Math.max(0, Math.min(i, items.length - 1));
+    playing = true;
+    synth.cancel();
+    ui();
+    setTimeout(function () { step(my); }, 80);
+  }
+  function pause() { playing = false; token++; synth.cancel(); ui(); }
+  function finish() { playing = false; token++; idx = 0; unmark(); ui(); statusEl.textContent = 'Finished. Tap Listen to hear it again.'; barEl.style.width = '100%'; }
+  function stop() { playing = false; token++; synth.cancel(); idx = 0; unmark(); ui(); }
+
+  playBtn.addEventListener('click', function () {
+    if (playing) { pause(); return; }
+    var resumeAt = idx;
+    buildItems();
+    speakFrom(resumeAt >= items.length ? 0 : resumeAt);
+  });
+  stopBtn.addEventListener('click', stop);
+  rateSel.addEventListener('change', function () {
+    rate = parseFloat(rateSel.value) || 1;
+    if (playing) speakFrom(idx);
+  });
+
+  els.forEach(function (el, ei) {
+    function go() {
+      buildItems();
+      for (var i = 0; i < items.length; i++) { if (items[i].ei === ei) { speakFrom(i); return; } }
+    }
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+
+  window.addEventListener('pagehide', function () { synth.cancel(); });
+  ui();
+})();
+</script>
+</body>
+</html>
